@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI SQL Formatter - Format, Beautify &amp; Minify SQL Online</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#bc8cff;--green:#3fb950;--orange:#d29922;--yellow:#e3b341;--gray:#6e7681;--red:#f85149}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header h1{font-size:1.4rem;font-weight:600;display:flex;align-items:center;gap:8px}
+.header h1 span{color:var(--accent)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--border);align-items:center}
+.btn{padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--border);border-color:var(--text2)}
+.btn-primary{background:#238636;border-color:#2ea043;color:#fff}
+.btn-primary:hover{background:#2ea043}
+.btn-blue{background:#1f6feb;border-color:#388bfd;color:#fff}
+.btn-blue:hover{background:#388bfd}
+.btn-orange{background:#9e6a03;border-color:#d29922;color:#fff}
+.btn-orange:hover{background:#bb8009}
+.select-wrap{position:relative}
+.select-wrap select{appearance:none;padding:8px 32px 8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer}
+.select-wrap::after{content:"\25be";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none;font-size:12px}
+.main{flex:1;display:flex;gap:0;overflow:hidden}
+.panel{flex:1;display:flex;flex-direction:column;min-width:0}
+.panel-header{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
+.divider{width:1px;background:var(--border)}
+.editor-wrap{flex:1;position:relative;overflow:hidden;display:flex}
+.line-numbers{padding:12px 0;background:var(--surface);border-right:1px solid var(--border);text-align:right;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;color:var(--gray);user-select:none;overflow:hidden;min-width:48px}
+.line-numbers div{padding:0 12px 0 8px}
+textarea{flex:1;padding:12px 16px;background:var(--bg);color:var(--text);border:none;resize:none;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;outline:none;tab-size:4;white-space:pre;overflow:auto}
+textarea::placeholder{color:var(--text2)}
+.output-wrap{flex:1;position:relative;overflow:auto;background:var(--bg)}
+.output-pre{padding:12px 16px;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;white-space:pre;min-height:100%;margin:0}
+.output-pre .kw{color:var(--accent)}
+.output-pre .str{color:var(--green)}
+.output-pre .num{color:var(--orange)}
+.output-pre .cmt{color:var(--gray);font-style:italic}
+.output-pre .fn{color:var(--yellow)}
+.output-pre .op{color:var(--accent2)}
+.toast{position:fixed;bottom:24px;right:24px;padding:10px 20px;background:var(--green);color:#fff;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999}
+.toast.show{opacity:1;transform:translateY(0)}
+.stats{font-size:12px;color:var(--text2);padding:8px 24px;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap}
+@media(max-width:768px){.main{flex-direction:column}.divider{width:auto;height:1px}.header{padding:16px}.toolbar{padding:8px 16px}.header h1{font-size:1.1rem}}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>&#128736; <span>AI SQL Formatter</span></h1>
+<div style="font-size:13px;color:var(--text2)">Format, Beautify &amp; Minify SQL Online</div>
+</div>
+<div class="toolbar">
+<button class="btn btn-primary" onclick="formatSQL()">&#9998; Format</button>
+<button class="btn btn-blue" onclick="minifySQL()">&#128220; Minify</button>
+<button class="btn" onclick="copyResult()">&#128203; Copy</button>
+<button class="btn btn-orange" onclick="loadExample()">&#128161; Example</button>
+<button class="btn" onclick="clearAll()">&#128465; Clear</button>
+<div class="select-wrap">
+<select id="indentStyle" onchange="reformat()">
+<option value="2">2 Spaces</option>
+<option value="4" selected>4 Spaces</option>
+<option value="tab">Tab</option>
+</select>
+</div>
+</div>
+<div class="main">
+<div class="panel">
+<div class="panel-header">INPUT<span id="inputCount">0 chars</span></div>
+<div class="editor-wrap">
+<div class="line-numbers" id="lineNums"><div>1</div></div>
+<textarea id="sqlInput" placeholder="Paste your SQL here..." spellcheck="false" oninput="updateLineNums();updateStats()"></textarea>
+</div>
+</div>
+<div class="divider"></div>
+<div class="panel">
+<div class="panel-header">OUTPUT<span id="outputCount">0 chars</span></div>
+<div class="output-wrap">
+<pre class="output-pre" id="sqlOutput"></pre>
+</div>
+</div>
+</div>
+<div class="stats" id="stats"></div>
+<div class="toast" id="toast"></div>
+<script>
+const KEYWORDS = [
+  "SELECT","FROM","WHERE","JOIN","INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN",
+  "FULL OUTER JOIN","LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","ON",
+  "GROUP BY","ORDER BY","HAVING","INSERT","UPDATE","DELETE","CREATE","ALTER","DROP",
+  "AND","OR","NOT","IN","BETWEEN","LIKE","IS","NULL","AS","DISTINCT","UNION","ALL",
+  "EXISTS","CASE","WHEN","THEN","ELSE","END","LIMIT","OFFSET","SET","VALUES","INTO",
+  "TABLE","INDEX","VIEW","DATABASE","SCHEMA","GRANT","REVOKE","COMMIT","ROLLBACK",
+  "SAVEPOINT","TRUNCATE","REPLACE","MERGE","USING","WITH","RECURSIVE","OVER",
+  "PARTITION BY","ROWS","RANGE","UNBOUNDED","PRECEDING","FOLLOWING","CURRENT ROW",
+  "ASC","DESC","NULLS FIRST","NULLS LAST","PRIMARY KEY","FOREIGN KEY","REFERENCES",
+  "CONSTRAINT","DEFAULT","CHECK","UNIQUE","AUTO_INCREMENT","CASCADE","RESTRICT",
+  "NO ACTION","SET NULL","SET DEFAULT","IF","ELSE IF","BEGIN","DECLARE","FETCH",
+  "OPEN","CLOSE","CURSOR","FOR","WHILE","LOOP","RETURN","EXEC","EXECUTE","PROCEDURE",
+  "FUNCTION","TRIGGER","AFTER","BEFORE","EACH","ROW","TEMPORARY","TEMP","EXPLAIN",
+  "ANALYZE","VACUUM","REINDEX","LATERAL","NATURAL JOIN","ILIKE","SIMILAR TO",
+  "ANY","SOME","TOP","PERCENT","PIVOT","UNPIVOT","EXCEPT","INTERSECT","MINUS",
+  "WINDOW","FILTER","WITHIN GROUP","GROUPING SETS","CUBE","ROLLUP","TABLESAMPLE",
+  "BERNOULLI","SYSTEM","UNNEST","ARRAY","COALESCE","NULLIF","GREATEST","LEAST",
+  "CAST","CONVERT","TRY_CAST","EXTRACT","INTERVAL","AT TIME ZONE","OVERLAPS",
+  "CONTAINS","FREETEXT","MATCH","AGAINST","REGEXP","RLIKE","GLOB","ESCAPE",
+  "COLLATE","BINARY","VARYING","CHARACTER","INTEGER","SMALLINT","BIGINT","DECIMAL",
+  "NUMERIC","FLOAT","REAL","DOUBLE","PRECISION","DATE","TIME","TIMESTAMP","DATETIME",
+  "BOOLEAN","BOOL","TEXT","VARCHAR","CHAR","NCHAR","NVARCHAR","BLOB","CLOB","JSON",
+  "JSONB","XML","UUID","SERIAL","BIGSERIAL","MONEY","BYTEA","BIT","VARBIT","INET",
+  "CIDR","MACADDR","TSVECTOR","TSQUERY","POINT","LINE","LSEG","BOX","PATH","POLYGON",
+  "CIRCLE","INT","COUNT","SUM","AVG","MIN","MAX","UPPER","LOWER","LENGTH","TRIM",
+  "SUBSTRING","REPLACE","CONCAT","ROUND","CEIL","FLOOR","ABS","MOD","POWER","SQRT",
+  "NOW","CURRENT_TIMESTAMP","CURRENT_DATE","CURRENT_TIME","COALESCE","IFNULL","NVL",
+  "ISNULL","ROW_NUMBER","RANK","DENSE_RANK","NTILE","LAG","LEAD","FIRST_VALUE",
+  "LAST_VALUE","NTH_VALUE","CUME_DIST","PERCENT_RANK","STRING_AGG","GROUP_CONCAT",
+  "ARRAY_AGG","LISTAGG","XMLAGG","JSON_AGG","JSON_OBJECT","JSON_ARRAY",
+  "JSON_TABLE","JSON_VALUE","JSON_QUERY","CROSS APPLY","OUTER APPLY"
+];
+
+const MAJOR_CLAUSES = [
+  "SELECT","FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","OFFSET",
+  "INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","FULL OUTER JOIN",
+  "LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","NATURAL JOIN","JOIN",
+  "ON","SET","VALUES","INTO","UNION","UNION ALL","EXCEPT","INTERSECT","MINUS",
+  "INSERT","UPDATE","DELETE","CREATE","ALTER","DROP","WITH","WINDOW"
+];
+
+const NEWLINE_BEFORE = [
+  "SELECT","FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","OFFSET",
+  "INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","FULL OUTER JOIN",
+  "LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","NATURAL JOIN","JOIN",
+  "UNION","UNION ALL","EXCEPT","INTERSECT","MINUS","SET","VALUES","INTO",
+  "INSERT","UPDATE","DELETE","CREATE","ALTER","DROP","WITH","WINDOW",
+  "AND","OR","ON"
+];
+
+const INDENT_AFTER = ["SELECT","SET","VALUES"];
+
+const SQL_FUNCTIONS = [
+  "COUNT","SUM","AVG","MIN","MAX","UPPER","LOWER","LENGTH","TRIM","LTRIM","RTRIM",
+  "SUBSTRING","SUBSTR","REPLACE","CONCAT","CONCAT_WS","ROUND","CEIL","CEILING",
+  "FLOOR","ABS","MOD","POWER","SQRT","SIGN","LOG","LOG2","LOG10","EXP",
+  "NOW","CURRENT_TIMESTAMP","CURRENT_DATE","CURRENT_TIME","GETDATE","SYSDATE",
+  "DATEADD","DATEDIFF","DATEPART","DATE_FORMAT","TO_DATE","TO_CHAR","TO_NUMBER",
+  "COALESCE","IFNULL","NVL","NVL2","ISNULL","NULLIF","GREATEST","LEAST",
+  "CAST","CONVERT","TRY_CAST","TRY_CONVERT","EXTRACT",
+  "ROW_NUMBER","RANK","DENSE_RANK","NTILE","LAG","LEAD",
+  "FIRST_VALUE","LAST_VALUE","NTH_VALUE","CUME_DIST","PERCENT_RANK",
+  "STRING_AGG","GROUP_CONCAT","ARRAY_AGG","LISTAGG",
+  "JSON_AGG","JSON_OBJECT","JSON_ARRAY","JSON_VALUE","JSON_QUERY",
+  "DECODE","IIF","CHARINDEX","PATINDEX","STUFF","REVERSE","REPLICATE",
+  "LEFT","RIGHT","SPACE","ASCII","CHAR","UNICODE","NCHAR",
+  "RAND","NEWID","CHECKSUM","HASHBYTES","FORMAT","PARSE","TRY_PARSE"
+];
+
+function tokenize(sql) {
+  const tokens = [];
+  let i = 0;
+  while (i < sql.length) {
+    // Whitespace
+    if (/\s/.test(sql[i])) {
+      let s = i;
+      while (i < sql.length && /\s/.test(sql[i])) i++;
+      tokens.push({ type: 'ws', value: sql.slice(s, i) });
+      continue;
+    }
+    // Single-line comment
+    if (sql[i] === '-' && sql[i+1] === '-') {
+      let s = i;
+      while (i < sql.length && sql[i] !== '\n') i++;
+      tokens.push({ type: 'comment', value: sql.slice(s, i) });
+      continue;
+    }
+    // Multi-line comment
+    if (sql[i] === '/' && sql[i+1] === '*') {
+      let s = i;
+      i += 2;
+      while (i < sql.length && !(sql[i-1] === '*' && sql[i] === '/')) i++;
+      if (i < sql.length) i++;
+      tokens.push({ type: 'comment', value: sql.slice(s, i) });
+      continue;
+    }
+    // String (single quote)
+    if (sql[i] === "'") {
+      let s = i; i++;
+      while (i < sql.length) {
+        if (sql[i] === "'" && sql[i+1] === "'") { i += 2; continue; }
+        if (sql[i] === "'") { i++; break; }
+        i++;
+      }
+      tokens.push({ type: 'string', value: sql.slice(s, i) });
+      continue;
+    }
+    // String (double quote / identifier)
+    if (sql[i] === '"') {
+      let s = i; i++;
+      while (i < sql.length && sql[i] !== '"') i++;
+      if (i < sql.length) i++;
+      tokens.push({ type: 'ident', value: sql.slice(s, i) });
+      continue;
+    }
+    // Backtick identifier
+    if (sql[i] === '`') {
+      let s = i; i++;
+      while (i < sql.length && sql[i] !== '`') i++;
+      if (i < sql.length) i++;
+      tokens.push({ type: 'ident', value: sql.slice(s, i) });
+      continue;
+    }
+    // Number
+    if (/\d/.test(sql[i]) || (sql[i] === '.' && /\d/.test(sql[i+1]))) {
+      let s = i;
+      while (i < sql.length && /[\d.eE+-]/.test(sql[i])) {
+        if ((sql[i] === '+' || sql[i] === '-') && sql[i-1] !== 'e' && sql[i-1] !== 'E') break;
+        i++;
+      }
+      tokens.push({ type: 'number', value: sql.slice(s, i) });
+      continue;
+    }
+    // Parentheses
+    if (sql[i] === '(' || sql[i] === ')') {
+      tokens.push({ type: 'paren', value: sql[i] });
+      i++; continue;
+    }
+    // Comma
+    if (sql[i] === ',') {
+      tokens.push({ type: 'comma', value: ',' });
+      i++; continue;
+    }
+    // Semicolon
+    if (sql[i] === ';') {
+      tokens.push({ type: 'semicolon', value: ';' });
+      i++; continue;
+    }
+    // Operators
+    if ('<>=!|&+-*/%^~'.includes(sql[i])) {
+      let s = i;
+      if (sql.slice(i, i+2).match(/^(<>|<=|>=|!=|<>|\|\||&&|::)/)) { i += 2; }
+      else { i++; }
+      tokens.push({ type: 'operator', value: sql.slice(s, i) });
+      continue;
+    }
+    // Word
+    if (/[a-zA-Z_@#$]/.test(sql[i])) {
+      let s = i;
+      while (i < sql.length && /[a-zA-Z0-9_@#$.]/.test(sql[i])) i++;
+      tokens.push({ type: 'word', value: sql.slice(s, i) });
+      continue;
+    }
+    // Other
+    tokens.push({ type: 'other', value: sql[i] });
+    i++;
+  }
+  return tokens;
+}
+
+function getIndent() {
+  const v = document.getElementById('indentStyle').value;
+  return v === 'tab' ? '\t' : ' '.repeat(parseInt(v));
+}
+
+function isKeyword(word) {
+  return KEYWORDS.some(k => k === word.toUpperCase());
+}
+
+function isFunction(word) {
+  return SQL_FUNCTIONS.some(f => f === word.toUpperCase());
+}
+
+function uppercaseKeywords(tokens) {
+  return tokens.map(t => {
+    if (t.type === 'word' && isKeyword(t.value)) {
+      return { ...t, value: t.value.toUpperCase() };
+    }
+    return t;
+  });
+}
+
+function mergeCompoundKeywords(tokens) {
+  const compounds = [
+    "GROUP BY","ORDER BY","PARTITION BY","INNER JOIN","LEFT JOIN","RIGHT JOIN",
+    "FULL JOIN","CROSS JOIN","FULL OUTER JOIN","LEFT OUTER JOIN","RIGHT OUTER JOIN",
+    "NATURAL JOIN","UNION ALL","NULLS FIRST","NULLS LAST","PRIMARY KEY",
+    "FOREIGN KEY","NOT NULL","IS NOT","IS NULL","NOT IN","NOT EXISTS",
+    "NOT BETWEEN","NOT LIKE","CURRENT ROW","SET NULL","SET DEFAULT",
+    "NO ACTION","IF EXISTS","IF NOT EXISTS","CROSS APPLY","OUTER APPLY",
+    "AT TIME ZONE","WITHIN GROUP","GROUPING SETS","INSERT INTO",
+    "CREATE TABLE","CREATE INDEX","CREATE VIEW","ALTER TABLE","DROP TABLE",
+    "SIMILAR TO"
+  ];
+  const nonWs = tokens.filter(t => t.type !== 'ws');
+  const result = [];
+  let i = 0;
+  while (i < nonWs.length) {
+    let matched = false;
+    for (const comp of compounds) {
+      const parts = comp.split(' ');
+      if (i + parts.length <= nonWs.length) {
+        let ok = true;
+        for (let j = 0; j < parts.length; j++) {
+          if (nonWs[i+j].type !== 'word' || nonWs[i+j].value.toUpperCase() !== parts[j]) {
+            ok = false; break;
+          }
+        }
+        if (ok) {
+          result.push({ type: 'word', value: parts.join(' ') });
+          i += parts.length;
+          matched = true;
+          break;
+        }
+      }
+    }
+    if (!matched) {
+      result.push(nonWs[i]);
+      i++;
+    }
+  }
+  return result;
+}
+
+function formatSQL() {
+  const input = document.getElementById('sqlInput').value.trim();
+  if (!input) return;
+  let tokens = tokenize(input);
+  tokens = uppercaseKeywords(tokens);
+  tokens = mergeCompoundKeywords(tokens);
+  const indent = getIndent();
+  let result = '';
+  let depth = 0;
+  let inSelect = false;
+  let afterClause = false;
+  let lineStart = true;
+
+  function nl() { result += '\n' + indent.repeat(depth); lineStart = true; }
+  function addNl() { if (!lineStart) nl(); }
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    const upper = t.value.toUpperCase();
+
+    if (t.type === 'comment') {
+      if (!lineStart) result += ' ';
+      result += t.value;
+      nl();
+      continue;
+    }
+
+    if (t.type === 'paren' && t.value === '(') {
+      if (!lineStart) result += ' ';
+      result += '(';
+      depth++;
+      // Check if subquery
+      const next = tokens.slice(i+1).find(x => x.type !== 'ws');
+      if (next && next.type === 'word' && ['SELECT','WITH'].includes(next.value.toUpperCase())) {
+        nl();
+      }
+      lineStart = false;
+      continue;
+    }
+
+    if (t.type === 'paren' && t.value === ')') {
+      depth = Math.max(0, depth - 1);
+      nl();
+      result += ')';
+      lineStart = false;
+      inSelect = false;
+      continue;
+    }
+
+    if (t.type === 'semicolon') {
+      result += ';';
+      result += '\n\n';
+      depth = 0;
+      inSelect = false;
+      lineStart = true;
+      continue;
+    }
+
+    if (t.type === 'comma') {
+      result += ',';
+      if (inSelect) {
+        nl();
+        result += indent;
+      }
+      lineStart = false;
+      continue;
+    }
+
+    if (t.type === 'word') {
+      const isClause = NEWLINE_BEFORE.some(c => c === upper);
+      if (isClause) {
+        if (upper === 'SELECT') {
+          addNl();
+          result += upper;
+          inSelect = true;
+          lineStart = false;
+          continue;
+        }
+        if (['AND','OR'].includes(upper)) {
+          nl();
+          result += indent + upper;
+          lineStart = false;
+          continue;
+        }
+        if (upper === 'ON') {
+          nl();
+          result += indent + upper;
+          lineStart = false;
+          inSelect = false;
+          continue;
+        }
+        inSelect = false;
+        addNl();
+        result += upper;
+        lineStart = false;
+        continue;
+      }
+    }
+
+    if (t.type !== 'ws') {
+      if (!lineStart) result += ' ';
+      result += t.value;
+      lineStart = false;
+    }
+  }
+
+  result = result.replace(/\n{3,}/g, '\n\n').trim();
+  document.getElementById('sqlOutput').innerHTML = highlight(result);
+  document.getElementById('outputCount').textContent = result.length + ' chars';
+  updateStats();
+  window._lastFormatted = result;
+}
+
+function minifySQL() {
+  const input = document.getElementById('sqlInput').value.trim();
+  if (!input) return;
+  let tokens = tokenize(input);
+  tokens = uppercaseKeywords(tokens);
+  let result = '';
+  let needSpace = false;
+  for (const t of tokens) {
+    if (t.type === 'ws') { needSpace = true; continue; }
+    if (t.type === 'comment') continue;
+    if (needSpace && result && !'(,;'.includes(t.value) && !result.endsWith('(')) {
+      result += ' ';
+    }
+    result += t.value;
+    needSpace = false;
+  }
+  result = result.replace(/\s+/g, ' ').trim();
+  document.getElementById('sqlOutput').innerHTML = highlight(result);
+  document.getElementById('outputCount').textContent = result.length + ' chars';
+  window._lastFormatted = result;
+}
+
+function highlight(sql) {
+  const tokens = tokenize(sql);
+  let html = '';
+  for (const t of tokens) {
+    const esc = t.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    if (t.type === 'comment') { html += '<span class="cmt">' + esc + '</span>'; }
+    else if (t.type === 'string') { html += '<span class="str">' + esc + '</span>'; }
+    else if (t.type === 'number') { html += '<span class="num">' + esc + '</span>'; }
+    else if (t.type === 'operator') { html += '<span class="op">' + esc + '</span>'; }
+    else if (t.type === 'word') {
+      if (isKeyword(t.value)) { html += '<span class="kw">' + esc + '</span>'; }
+      else if (isFunction(t.value)) { html += '<span class="fn">' + esc + '</span>'; }
+      else { html += esc; }
+    }
+    else { html += esc; }
+  }
+  return html;
+}
+
+function reformat() {
+  if (document.getElementById('sqlInput').value.trim()) formatSQL();
+}
+
+function copyResult() {
+  const text = window._lastFormatted || document.getElementById('sqlOutput').textContent;
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+}
+
+function clearAll() {
+  document.getElementById('sqlInput').value = '';
+  document.getElementById('sqlOutput').innerHTML = '';
+  document.getElementById('inputCount').textContent = '0 chars';
+  document.getElementById('outputCount').textContent = '0 chars';
+  document.getElementById('stats').textContent = '';
+  window._lastFormatted = '';
+  updateLineNums();
+}
+
+function loadExample() {
+  const example = `-- Complex SQL Query Example
+SELECT
+    u.id,
+    u.username,
+    u.email,
+    p.full_name,
+    COALESCE(o.total_orders, 0) AS total_orders,
+    COALESCE(o.total_spent, 0.00) AS total_spent,
+    CASE
+        WHEN o.total_spent > 10000 THEN 'Platinum'
+        WHEN o.total_spent > 5000 THEN 'Gold'
+        WHEN o.total_spent > 1000 THEN 'Silver'
+        ELSE 'Bronze'
+    END AS membership_tier,
+    RANK() OVER (ORDER BY o.total_spent DESC) AS spending_rank
+FROM users u
+INNER JOIN profiles p ON p.user_id = u.id
+LEFT JOIN (
+    SELECT
+        user_id,
+        COUNT(*) AS total_orders,
+        SUM(amount) AS total_spent,
+        MAX(created_at) AS last_order_date
+    FROM orders
+    WHERE status != 'cancelled'
+        AND created_at >= '2024-01-01'
+    GROUP BY user_id
+    HAVING COUNT(*) >= 1
+) o ON o.user_id = u.id
+LEFT JOIN subscriptions s ON s.user_id = u.id AND s.active = true
+WHERE u.is_active = true
+    AND u.created_at BETWEEN '2023-01-01' AND '2024-12-31'
+    AND (u.role IN ('customer', 'premium') OR u.is_vip = true)
+    AND EXISTS (
+        SELECT 1 FROM user_logins ul
+        WHERE ul.user_id = u.id
+            AND ul.login_date >= CURRENT_DATE - INTERVAL '90 days'
+    )
+ORDER BY o.total_spent DESC NULLS LAST, u.username ASC
+LIMIT 100 OFFSET 0;`;
+  document.getElementById('sqlInput').value = example;
+  updateLineNums();
+  updateStats();
+  formatSQL();
+}
+
+function updateLineNums() {
+  const ta = document.getElementById('sqlInput');
+  const lines = ta.value.split('\n').length;
+  const container = document.getElementById('lineNums');
+  container.innerHTML = '';
+  for (let i = 1; i <= Math.max(lines, 1); i++) {
+    const d = document.createElement('div');
+    d.textContent = i;
+    container.appendChild(d);
+  }
+  // Sync scroll
+  ta.onscroll = function() { container.scrollTop = ta.scrollTop; };
+}
+
+function updateStats() {
+  const input = document.getElementById('sqlInput').value;
+  document.getElementById('inputCount').textContent = input.length + ' chars';
+  const lines = input ? input.split('\n').length : 0;
+  const words = input ? input.trim().split(/\s+/).filter(Boolean).length : 0;
+  document.getElementById('stats').textContent = `Lines: ${lines} | Words: ${words} | Characters: ${input.length}`;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// Handle Tab key in textarea
+document.getElementById('sqlInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = this.selectionStart;
+    const end = this.selectionEnd;
+    const indent = getIndent();
+    this.value = this.value.substring(0, start) + indent + this.value.substring(end);
+    this.selectionStart = this.selectionEnd = start + indent.length;
+    updateLineNums();
+  }
+  // Ctrl/Cmd + Enter to format
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+    e.preventDefault();
+    formatSQL();
+  }
+});
+
+// Init
+updateLineNums();
+</script>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="130747" async data-cfasync="false"></script>
+</body>
+</html>
