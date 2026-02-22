@@ -3,593 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI SQL Formatter - Format, Beautify &amp; Minify SQL Online</title>
+<title>SQL Formatter — Format & Beautify SQL Online</title>
+<meta name="description" content="Free online SQL formatter and beautifier with syntax highlighting.">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--bg:#0d1117;--surface:#161b22;--surface2:#21262d;--border:#30363d;--text:#e6edf3;--text2:#8b949e;--accent:#58a6ff;--accent2:#bc8cff;--green:#3fb950;--orange:#d29922;--yellow:#e3b341;--gray:#6e7681;--red:#f85149}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
-.header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-.header h1{font-size:1.4rem;font-weight:600;display:flex;align-items:center;gap:8px}
-.header h1 span{color:var(--accent)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--border);align-items:center}
-.btn{padding:8px 16px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);cursor:pointer;font-size:13px;font-weight:500;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
-.btn:hover{background:var(--border);border-color:var(--text2)}
-.btn-primary{background:#238636;border-color:#2ea043;color:#fff}
-.btn-primary:hover{background:#2ea043}
-.btn-blue{background:#1f6feb;border-color:#388bfd;color:#fff}
-.btn-blue:hover{background:#388bfd}
-.btn-orange{background:#9e6a03;border-color:#d29922;color:#fff}
-.btn-orange:hover{background:#bb8009}
-.select-wrap{position:relative}
-.select-wrap select{appearance:none;padding:8px 32px 8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--surface2);color:var(--text);font-size:13px;cursor:pointer}
-.select-wrap::after{content:"\25be";position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--text2);pointer-events:none;font-size:12px}
-.main{flex:1;display:flex;gap:0;overflow:hidden}
-.panel{flex:1;display:flex;flex-direction:column;min-width:0}
-.panel-header{padding:10px 16px;background:var(--surface);border-bottom:1px solid var(--border);font-size:13px;font-weight:500;color:var(--text2);display:flex;justify-content:space-between;align-items:center}
-.divider{width:1px;background:var(--border)}
-.editor-wrap{flex:1;position:relative;overflow:hidden;display:flex}
-.line-numbers{padding:12px 0;background:var(--surface);border-right:1px solid var(--border);text-align:right;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;color:var(--gray);user-select:none;overflow:hidden;min-width:48px}
-.line-numbers div{padding:0 12px 0 8px}
-textarea{flex:1;padding:12px 16px;background:var(--bg);color:var(--text);border:none;resize:none;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;outline:none;tab-size:4;white-space:pre;overflow:auto}
-textarea::placeholder{color:var(--text2)}
-.output-wrap{flex:1;position:relative;overflow:auto;background:var(--bg)}
-.output-pre{padding:12px 16px;font:13px/1.6 "SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;white-space:pre;min-height:100%;margin:0}
-.output-pre .kw{color:var(--accent)}
-.output-pre .str{color:var(--green)}
-.output-pre .num{color:var(--orange)}
-.output-pre .cmt{color:var(--gray);font-style:italic}
-.output-pre .fn{color:var(--yellow)}
-.output-pre .op{color:var(--accent2)}
-.toast{position:fixed;bottom:24px;right:24px;padding:10px 20px;background:var(--green);color:#fff;border-radius:8px;font-size:13px;font-weight:500;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999}
-.toast.show{opacity:1;transform:translateY(0)}
-.stats{font-size:12px;color:var(--text2);padding:8px 24px;border-top:1px solid var(--border);display:flex;gap:16px;flex-wrap:wrap}
-@media(max-width:768px){.main{flex-direction:column}.divider{width:auto;height:1px}.header{padding:16px}.toolbar{padding:8px 16px}.header h1{font-size:1.1rem}}
+:root{--bg:#1a1a2e;--sf:#16213e;--sf2:#0f3460;--ac:#e94560;--ac2:#533483;--tx:#eee;--tx2:#aab;--grn:#0eca6e;--ylw:#f5c542;--blu:#5dade2;--org:#e67e22;--gry:#7f8c8d;--r:8px;--fn:'SF Mono',Consolas,'Liberation Mono',Menlo,monospace}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+.ct{max-width:1200px;margin:0 auto;padding:16px;min-height:100vh;display:flex;flex-direction:column}
+header{text-align:center;padding:20px 0 16px}
+header h1{font-size:1.6rem;font-weight:700;background:linear-gradient(135deg,var(--ac),var(--ac2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+header p{color:var(--tx2);font-size:.85rem;margin-top:4px}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 0}
+.tb label{font-size:.8rem;color:var(--tx2);display:flex;align-items:center;gap:4px}
+.tb select,.tb button{background:var(--sf);color:var(--tx);border:1px solid var(--sf2);border-radius:var(--r);padding:6px 12px;font-size:.8rem;cursor:pointer;transition:border-color .2s}
+.tb select:hover,.tb button:hover{border-color:var(--ac)}
+.tb .sp{flex:1}
+.bp{background:var(--ac)!important;border-color:var(--ac)!important;font-weight:600}
+.bp:hover{opacity:.85}
+.bc{position:relative}
+.bc.ok::after{content:'Copied!';position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--grn);color:#fff;padding:2px 8px;border-radius:4px;font-size:.7rem;white-space:nowrap}
+.eds{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.ew{display:flex;flex-direction:column;min-height:300px}
+.el{font-size:.75rem;color:var(--tx2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.ew textarea{flex:1;background:var(--sf);color:var(--tx);border:1px solid var(--sf2);border-radius:var(--r);padding:12px;font-family:var(--fn);font-size:.85rem;line-height:1.6;resize:none;outline:none;tab-size:4;transition:border-color .2s}
+.ew textarea:focus{border-color:var(--ac)}
+.oc{flex:1;position:relative;background:var(--sf);border:1px solid var(--sf2);border-radius:var(--r);overflow:auto}
+.oc pre{padding:12px;font-family:var(--fn);font-size:.85rem;line-height:1.6;white-space:pre;margin:0}
+.oc .ph{color:var(--tx2);padding:12px;font-family:var(--fn);font-size:.85rem}
+.hk{color:var(--blu);font-weight:700}
+.hs{color:var(--grn)}
+.hn{color:var(--org)}
+.hc{color:var(--gry);font-style:italic}
+.hf{color:var(--ylw)}
+.ho{color:var(--ac)}
+footer{text-align:center;padding:16px 0 8px;color:var(--tx2);font-size:.75rem}
+@media(max-width:768px){.eds{grid-template-columns:1fr;grid-template-rows:1fr 1fr}header h1{font-size:1.3rem}.tb{gap:6px}}
 </style>
 </head>
 <body>
-<div class="header">
-<h1>&#128736; <span>AI SQL Formatter</span></h1>
-<div style="font-size:13px;color:var(--text2)">Format, Beautify &amp; Minify SQL Online</div>
+<div class="ct">
+  <header><h1>&#9997; SQL Formatter</h1><p>Paste your SQL and get it beautifully formatted with syntax highlighting</p></header>
+  <div class="tb" role="toolbar" aria-label="Formatting options">
+    <label>Keywords:<select id="kwCase" aria-label="Keyword case"><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="preserve">Preserve</option></select></label>
+    <label>Indent:<select id="indentStyle" aria-label="Indent style"><option value="2">2 Spaces</option><option value="4" selected>4 Spaces</option><option value="tab">Tab</option></select></label>
+    <label><input type="checkbox" id="splitComma" checked> Split columns</label>
+    <div class="sp"></div>
+    <button class="bp" id="fmtBtn">Format</button>
+    <button class="bc" id="copyBtn">Copy</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <div class="eds">
+    <div class="ew"><div class="el">Input SQL</div><textarea id="input" placeholder="Paste your SQL here..." spellcheck="false" aria-label="SQL input"></textarea></div>
+    <div class="ew"><div class="el">Formatted Output</div><div class="oc" id="out" role="region" aria-label="Formatted output" tabindex="0"><div class="ph">Formatted SQL will appear here...</div></div></div>
+  </div>
+  <footer>&copy; 2026 SQL Formatter</footer>
 </div>
-<div class="toolbar">
-<button class="btn btn-primary" onclick="formatSQL()">&#9998; Format</button>
-<button class="btn btn-blue" onclick="minifySQL()">&#128220; Minify</button>
-<button class="btn" onclick="copyResult()">&#128203; Copy</button>
-<button class="btn btn-orange" onclick="loadExample()">&#128161; Example</button>
-<button class="btn" onclick="clearAll()">&#128465; Clear</button>
-<div class="select-wrap">
-<select id="indentStyle" onchange="reformat()">
-<option value="2">2 Spaces</option>
-<option value="4" selected>4 Spaces</option>
-<option value="tab">Tab</option>
-</select>
-</div>
-</div>
-<div class="main">
-<div class="panel">
-<div class="panel-header">INPUT<span id="inputCount">0 chars</span></div>
-<div class="editor-wrap">
-<div class="line-numbers" id="lineNums"><div>1</div></div>
-<textarea id="sqlInput" placeholder="Paste your SQL here..." spellcheck="false" oninput="updateLineNums();updateStats()"></textarea>
-</div>
-</div>
-<div class="divider"></div>
-<div class="panel">
-<div class="panel-header">OUTPUT<span id="outputCount">0 chars</span></div>
-<div class="output-wrap">
-<pre class="output-pre" id="sqlOutput"></pre>
-</div>
-</div>
-</div>
-<div class="stats" id="stats"></div>
-<div class="toast" id="toast"></div>
 <script>
-const KEYWORDS = [
-  "SELECT","FROM","WHERE","JOIN","INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN",
-  "FULL OUTER JOIN","LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","ON",
-  "GROUP BY","ORDER BY","HAVING","INSERT","UPDATE","DELETE","CREATE","ALTER","DROP",
-  "AND","OR","NOT","IN","BETWEEN","LIKE","IS","NULL","AS","DISTINCT","UNION","ALL",
-  "EXISTS","CASE","WHEN","THEN","ELSE","END","LIMIT","OFFSET","SET","VALUES","INTO",
-  "TABLE","INDEX","VIEW","DATABASE","SCHEMA","GRANT","REVOKE","COMMIT","ROLLBACK",
-  "SAVEPOINT","TRUNCATE","REPLACE","MERGE","USING","WITH","RECURSIVE","OVER",
-  "PARTITION BY","ROWS","RANGE","UNBOUNDED","PRECEDING","FOLLOWING","CURRENT ROW",
-  "ASC","DESC","NULLS FIRST","NULLS LAST","PRIMARY KEY","FOREIGN KEY","REFERENCES",
-  "CONSTRAINT","DEFAULT","CHECK","UNIQUE","AUTO_INCREMENT","CASCADE","RESTRICT",
-  "NO ACTION","SET NULL","SET DEFAULT","IF","ELSE IF","BEGIN","DECLARE","FETCH",
-  "OPEN","CLOSE","CURSOR","FOR","WHILE","LOOP","RETURN","EXEC","EXECUTE","PROCEDURE",
-  "FUNCTION","TRIGGER","AFTER","BEFORE","EACH","ROW","TEMPORARY","TEMP","EXPLAIN",
-  "ANALYZE","VACUUM","REINDEX","LATERAL","NATURAL JOIN","ILIKE","SIMILAR TO",
-  "ANY","SOME","TOP","PERCENT","PIVOT","UNPIVOT","EXCEPT","INTERSECT","MINUS",
-  "WINDOW","FILTER","WITHIN GROUP","GROUPING SETS","CUBE","ROLLUP","TABLESAMPLE",
-  "BERNOULLI","SYSTEM","UNNEST","ARRAY","COALESCE","NULLIF","GREATEST","LEAST",
-  "CAST","CONVERT","TRY_CAST","EXTRACT","INTERVAL","AT TIME ZONE","OVERLAPS",
-  "CONTAINS","FREETEXT","MATCH","AGAINST","REGEXP","RLIKE","GLOB","ESCAPE",
-  "COLLATE","BINARY","VARYING","CHARACTER","INTEGER","SMALLINT","BIGINT","DECIMAL",
-  "NUMERIC","FLOAT","REAL","DOUBLE","PRECISION","DATE","TIME","TIMESTAMP","DATETIME",
-  "BOOLEAN","BOOL","TEXT","VARCHAR","CHAR","NCHAR","NVARCHAR","BLOB","CLOB","JSON",
-  "JSONB","XML","UUID","SERIAL","BIGSERIAL","MONEY","BYTEA","BIT","VARBIT","INET",
-  "CIDR","MACADDR","TSVECTOR","TSQUERY","POINT","LINE","LSEG","BOX","PATH","POLYGON",
-  "CIRCLE","INT","COUNT","SUM","AVG","MIN","MAX","UPPER","LOWER","LENGTH","TRIM",
-  "SUBSTRING","REPLACE","CONCAT","ROUND","CEIL","FLOOR","ABS","MOD","POWER","SQRT",
-  "NOW","CURRENT_TIMESTAMP","CURRENT_DATE","CURRENT_TIME","COALESCE","IFNULL","NVL",
-  "ISNULL","ROW_NUMBER","RANK","DENSE_RANK","NTILE","LAG","LEAD","FIRST_VALUE",
-  "LAST_VALUE","NTH_VALUE","CUME_DIST","PERCENT_RANK","STRING_AGG","GROUP_CONCAT",
-  "ARRAY_AGG","LISTAGG","XMLAGG","JSON_AGG","JSON_OBJECT","JSON_ARRAY",
-  "JSON_TABLE","JSON_VALUE","JSON_QUERY","CROSS APPLY","OUTER APPLY"
-];
+(function(){
+"use strict";
+var KW='SELECT FROM WHERE JOIN INNER LEFT RIGHT FULL OUTER CROSS ON AND OR NOT IN EXISTS BETWEEN LIKE ILIKE IS NULL AS CASE WHEN THEN ELSE END INSERT INTO VALUES UPDATE SET DELETE CREATE TABLE INDEX VIEW ALTER DROP ADD COLUMN PRIMARY KEY FOREIGN REFERENCES UNIQUE CHECK DEFAULT CONSTRAINT IF REPLACE TEMPORARY TEMP DATABASE SCHEMA GRANT REVOKE UNION ALL INTERSECT EXCEPT ORDER BY GROUP HAVING LIMIT OFFSET FETCH NEXT ROWS ONLY FIRST ASC DESC DISTINCT TOP WITH RECURSIVE OVER PARTITION WINDOW RANGE PRECEDING FOLLOWING UNBOUNDED CURRENT ROW CAST CONVERT TRUE FALSE NATURAL USING RETURNING TRUNCATE BEGIN COMMIT ROLLBACK SAVEPOINT TRANSACTION EXPLAIN ANALYZE LATERAL MATERIALIZED ENUM TYPE TRIGGER FUNCTION PROCEDURE DECLARE EXECUTE PREPARE DEALLOCATE COALESCE NULLIF GREATEST LEAST';
+var KWS=new Set(KW.split(' '));
+var FNS=new Set('COUNT SUM AVG MIN MAX COALESCE NULLIF GREATEST LEAST CONCAT LENGTH SUBSTR SUBSTRING TRIM UPPER LOWER REPLACE ROUND FLOOR CEIL CEILING ABS MOD POWER SQRT NOW CURRENT_TIMESTAMP CURRENT_DATE CURRENT_TIME DATE YEAR MONTH DAY HOUR MINUTE SECOND EXTRACT DATE_TRUNC DATE_PART TO_CHAR TO_DATE TO_NUMBER CAST CONVERT IFNULL NVL NVL2 DECODE IIF ROW_NUMBER RANK DENSE_RANK NTILE LAG LEAD FIRST_VALUE LAST_VALUE STRING_AGG GROUP_CONCAT ARRAY_AGG JSON_AGG JSONB_AGG EXISTS ANY SOME'.split(' '));
 
-const MAJOR_CLAUSES = [
-  "SELECT","FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","OFFSET",
-  "INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","FULL OUTER JOIN",
-  "LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","NATURAL JOIN","JOIN",
-  "ON","SET","VALUES","INTO","UNION","UNION ALL","EXCEPT","INTERSECT","MINUS",
-  "INSERT","UPDATE","DELETE","CREATE","ALTER","DROP","WITH","WINDOW"
-];
-
-const NEWLINE_BEFORE = [
-  "SELECT","FROM","WHERE","GROUP BY","ORDER BY","HAVING","LIMIT","OFFSET",
-  "INNER JOIN","LEFT JOIN","RIGHT JOIN","FULL JOIN","FULL OUTER JOIN",
-  "LEFT OUTER JOIN","RIGHT OUTER JOIN","CROSS JOIN","NATURAL JOIN","JOIN",
-  "UNION","UNION ALL","EXCEPT","INTERSECT","MINUS","SET","VALUES","INTO",
-  "INSERT","UPDATE","DELETE","CREATE","ALTER","DROP","WITH","WINDOW",
-  "AND","OR","ON"
-];
-
-const INDENT_AFTER = ["SELECT","SET","VALUES"];
-
-const SQL_FUNCTIONS = [
-  "COUNT","SUM","AVG","MIN","MAX","UPPER","LOWER","LENGTH","TRIM","LTRIM","RTRIM",
-  "SUBSTRING","SUBSTR","REPLACE","CONCAT","CONCAT_WS","ROUND","CEIL","CEILING",
-  "FLOOR","ABS","MOD","POWER","SQRT","SIGN","LOG","LOG2","LOG10","EXP",
-  "NOW","CURRENT_TIMESTAMP","CURRENT_DATE","CURRENT_TIME","GETDATE","SYSDATE",
-  "DATEADD","DATEDIFF","DATEPART","DATE_FORMAT","TO_DATE","TO_CHAR","TO_NUMBER",
-  "COALESCE","IFNULL","NVL","NVL2","ISNULL","NULLIF","GREATEST","LEAST",
-  "CAST","CONVERT","TRY_CAST","TRY_CONVERT","EXTRACT",
-  "ROW_NUMBER","RANK","DENSE_RANK","NTILE","LAG","LEAD",
-  "FIRST_VALUE","LAST_VALUE","NTH_VALUE","CUME_DIST","PERCENT_RANK",
-  "STRING_AGG","GROUP_CONCAT","ARRAY_AGG","LISTAGG",
-  "JSON_AGG","JSON_OBJECT","JSON_ARRAY","JSON_VALUE","JSON_QUERY",
-  "DECODE","IIF","CHARINDEX","PATINDEX","STUFF","REVERSE","REPLICATE",
-  "LEFT","RIGHT","SPACE","ASCII","CHAR","UNICODE","NCHAR",
-  "RAND","NEWID","CHECKSUM","HASHBYTES","FORMAT","PARSE","TRY_PARSE"
-];
-
-function tokenize(sql) {
-  const tokens = [];
-  let i = 0;
-  while (i < sql.length) {
-    // Whitespace
-    if (/\s/.test(sql[i])) {
-      let s = i;
-      while (i < sql.length && /\s/.test(sql[i])) i++;
-      tokens.push({ type: 'ws', value: sql.slice(s, i) });
-      continue;
-    }
-    // Single-line comment
-    if (sql[i] === '-' && sql[i+1] === '-') {
-      let s = i;
-      while (i < sql.length && sql[i] !== '\n') i++;
-      tokens.push({ type: 'comment', value: sql.slice(s, i) });
-      continue;
-    }
-    // Multi-line comment
-    if (sql[i] === '/' && sql[i+1] === '*') {
-      let s = i;
-      i += 2;
-      while (i < sql.length && !(sql[i-1] === '*' && sql[i] === '/')) i++;
-      if (i < sql.length) i++;
-      tokens.push({ type: 'comment', value: sql.slice(s, i) });
-      continue;
-    }
-    // String (single quote)
-    if (sql[i] === "'") {
-      let s = i; i++;
-      while (i < sql.length) {
-        if (sql[i] === "'" && sql[i+1] === "'") { i += 2; continue; }
-        if (sql[i] === "'") { i++; break; }
-        i++;
-      }
-      tokens.push({ type: 'string', value: sql.slice(s, i) });
-      continue;
-    }
-    // String (double quote / identifier)
-    if (sql[i] === '"') {
-      let s = i; i++;
-      while (i < sql.length && sql[i] !== '"') i++;
-      if (i < sql.length) i++;
-      tokens.push({ type: 'ident', value: sql.slice(s, i) });
-      continue;
-    }
-    // Backtick identifier
-    if (sql[i] === '`') {
-      let s = i; i++;
-      while (i < sql.length && sql[i] !== '`') i++;
-      if (i < sql.length) i++;
-      tokens.push({ type: 'ident', value: sql.slice(s, i) });
-      continue;
-    }
-    // Number
-    if (/\d/.test(sql[i]) || (sql[i] === '.' && /\d/.test(sql[i+1]))) {
-      let s = i;
-      while (i < sql.length && /[\d.eE+-]/.test(sql[i])) {
-        if ((sql[i] === '+' || sql[i] === '-') && sql[i-1] !== 'e' && sql[i-1] !== 'E') break;
-        i++;
-      }
-      tokens.push({ type: 'number', value: sql.slice(s, i) });
-      continue;
-    }
-    // Parentheses
-    if (sql[i] === '(' || sql[i] === ')') {
-      tokens.push({ type: 'paren', value: sql[i] });
-      i++; continue;
-    }
-    // Comma
-    if (sql[i] === ',') {
-      tokens.push({ type: 'comma', value: ',' });
-      i++; continue;
-    }
-    // Semicolon
-    if (sql[i] === ';') {
-      tokens.push({ type: 'semicolon', value: ';' });
-      i++; continue;
-    }
-    // Operators
-    if ('<>=!|&+-*/%^~'.includes(sql[i])) {
-      let s = i;
-      if (sql.slice(i, i+2).match(/^(<>|<=|>=|!=|<>|\|\||&&|::)/)) { i += 2; }
-      else { i++; }
-      tokens.push({ type: 'operator', value: sql.slice(s, i) });
-      continue;
-    }
-    // Word
-    if (/[a-zA-Z_@#$]/.test(sql[i])) {
-      let s = i;
-      while (i < sql.length && /[a-zA-Z0-9_@#$.]/.test(sql[i])) i++;
-      tokens.push({ type: 'word', value: sql.slice(s, i) });
-      continue;
-    }
-    // Other
-    tokens.push({ type: 'other', value: sql[i] });
-    i++;
+function tokenize(sql){
+  var r=[],i=0,n=sql.length,c,s;
+  while(i<n){
+    c=sql[i];
+    if(/\s/.test(c)){s=i;while(i<n&&/\s/.test(sql[i]))i++;r.push({t:'w',v:sql.slice(s,i)});continue;}
+    if(c==='-'&&sql[i+1]==='-'){s=i;i+=2;while(i<n&&sql[i]!=='\n')i++;r.push({t:'c',v:sql.slice(s,i)});continue;}
+    if(c==='/'&&sql[i+1]==='*'){s=i;i+=2;while(i<n-1&&!(sql[i]==='*'&&sql[i+1]==='/'))i++;i+=2;r.push({t:'c',v:sql.slice(s,i)});continue;}
+    if(c==="'"){s=i;i++;while(i<n){if(sql[i]==="'"&&sql[i+1]==="'")i+=2;else if(sql[i]==="'"){i++;break;}else i++;}r.push({t:'s',v:sql.slice(s,i)});continue;}
+    if(c==='"'){s=i;i++;while(i<n&&sql[i]!=='"')i++;i++;r.push({t:'i',v:sql.slice(s,i)});continue;}
+    if(c==='`'){s=i;i++;while(i<n&&sql[i]!=='`')i++;i++;r.push({t:'i',v:sql.slice(s,i)});continue;}
+    if(/[0-9]/.test(c)||(c==='.'&&i+1<n&&/[0-9]/.test(sql[i+1]))){s=i;while(i<n&&/[0-9.]/.test(sql[i]))i++;if(i<n&&/[eE]/.test(sql[i])){i++;if(i<n&&/[+-]/.test(sql[i]))i++;while(i<n&&/[0-9]/.test(sql[i]))i++;}r.push({t:'n',v:sql.slice(s,i)});continue;}
+    if(c==='('||c===')'){r.push({t:'p',v:c});i++;continue;}
+    if(c===','){r.push({t:',',v:','});i++;continue;}
+    if(c===';'){r.push({t:';',v:';'});i++;continue;}
+    if(c==='.'){r.push({t:'.',v:'.'});i++;continue;}
+    if(c==='*'){r.push({t:'*',v:'*'});i++;continue;}
+    if('<>=!'.indexOf(c)>=0){s=i;i++;if(i<n&&'=><'.indexOf(sql[i])>=0)i++;r.push({t:'o',v:sql.slice(s,i)});continue;}
+    if(c==='|'&&sql[i+1]==='|'){r.push({t:'o',v:'||'});i+=2;continue;}
+    if('+-/%&|^~'.indexOf(c)>=0){r.push({t:'o',v:c});i++;continue;}
+    if('$:@'.indexOf(c)>=0&&i+1<n&&/[a-zA-Z0-9_]/.test(sql[i+1])){s=i;i++;while(i<n&&/[a-zA-Z0-9_]/.test(sql[i]))i++;r.push({t:'i',v:sql.slice(s,i)});continue;}
+    if(/[a-zA-Z_]/.test(c)){s=i;while(i<n&&/[a-zA-Z0-9_]/.test(sql[i]))i++;var w=sql.slice(s,i);r.push({t:KWS.has(w.toUpperCase())?'k':'i',v:w});continue;}
+    r.push({t:'o',v:c});i++;
   }
-  return tokens;
+  return r;
 }
 
-function getIndent() {
-  const v = document.getElementById('indentStyle').value;
-  return v === 'tab' ? '\t' : ' '.repeat(parseInt(v));
-}
-
-function isKeyword(word) {
-  return KEYWORDS.some(k => k === word.toUpperCase());
-}
-
-function isFunction(word) {
-  return SQL_FUNCTIONS.some(f => f === word.toUpperCase());
-}
-
-function uppercaseKeywords(tokens) {
-  return tokens.map(t => {
-    if (t.type === 'word' && isKeyword(t.value)) {
-      return { ...t, value: t.value.toUpperCase() };
+function formatSQL(sql,opts){
+  var tks=tokenize(sql),ind=opts.indent,kc=opts.kwCase,sc=opts.splitComma;
+  var o='',d=0,nl=true,ns=false;
+  var LK=new Set(['SELECT','FROM','WHERE','HAVING','LIMIT','OFFSET','RETURNING','SET','VALUES']);
+  var JK=new Set(['JOIN','INNER','LEFT','RIGHT','FULL','OUTER','CROSS','NATURAL']);
+  function gi(){return ind.repeat(d);}
+  function newl(){if(!nl){o+='\n';nl=true;ns=false;}}
+  function nli(){newl();o+=gi();nl=false;ns=false;}
+  function sp(){if(!nl&&ns)o+=' ';ns=false;}
+  function ac(w){if(kc==='upper')return w.toUpperCase();if(kc==='lower')return w.toLowerCase();return w;}
+  function pk(j){while(j<tks.length&&tks[j].t==='w')j++;return j<tks.length?tks[j]:null;}
+  var i=0,len=tks.length,asel=false,pdepth=0;
+  while(i<len){
+    var t=tks[i];
+    if(t.t==='w'){ns=true;i++;continue;}
+    if(t.t==='c'){sp();o+=t.v;ns=true;i++;continue;}
+    if(t.t===';'){o+=';';newl();o+='\n';nl=true;ns=false;asel=false;d=0;i++;continue;}
+    if(t.t==='p'&&t.v==='('){sp();o+='(';pdepth++;d++;nl=false;ns=false;
+      var nx=pk(i+1);
+      if(nx&&nx.t==='k'&&nx.v.toUpperCase()==='SELECT'){nli();}
+      i++;continue;}
+    if(t.t==='p'&&t.v===')'){d=Math.max(0,d-1);pdepth=Math.max(0,pdepth-1);nli();o+=')';nl=false;ns=true;i++;continue;}
+    if(t.t==='k'){
+      var u=t.v.toUpperCase();
+      // GROUP BY, ORDER BY compound
+      if((u==='GROUP'||u==='ORDER')&&pk(i+1)&&pk(i+1).t==='k'&&pk(i+1).v.toUpperCase()==='BY'){
+        nli();o+=ac(t.v);ns=false;
+        i++;while(i<len&&tks[i].t==='w')i++;
+        o+=' '+ac(tks[i].v);ns=true;i++;asel=false;continue;
+      }
+      // INSERT INTO compound
+      if(u==='INSERT'&&pk(i+1)&&pk(i+1).t==='k'&&pk(i+1).v.toUpperCase()==='INTO'){
+        nli();o+=ac(t.v);ns=false;
+        i++;while(i<len&&tks[i].t==='w')i++;
+        o+=' '+ac(tks[i].v);ns=true;i++;asel=false;continue;
+      }
+      // JOIN keywords
+      if(JK.has(u)){
+        if(u==='INNER'||u==='LEFT'||u==='RIGHT'||u==='FULL'||u==='CROSS'||u==='NATURAL'){
+          nli();o+=ac(t.v);ns=true;i++;continue;
+        }
+        if(u==='JOIN'){nli();o+=ac(t.v);ns=true;i++;continue;}
+        nli();o+=ac(t.v);ns=true;i++;continue;
+      }
+      if(u==='ON'){nli();d++;o+=gi().slice(ind.length)+ac(t.v);ns=true;i++;continue;}
+      if(u==='AND'||u==='OR'){nli();o+=ac(t.v);ns=true;i++;continue;}
+      if(u==='SELECT'){nli();o+=ac(t.v);ns=true;asel=true;d++;i++;continue;}
+      if(LK.has(u)){
+        if(asel&&(u==='FROM'||u==='WHERE'||u==='HAVING'||u==='LIMIT'||u==='OFFSET'||u==='RETURNING')){d=Math.max(0,d-1);asel=false;}
+        nli();o+=ac(t.v);ns=true;
+        if(u==='FROM'||u==='WHERE'||u==='HAVING')d++;
+        i++;continue;
+      }
+      if(u==='CASE'){sp();o+=ac(t.v);d++;ns=true;i++;continue;}
+      if(u==='WHEN'||u==='ELSE'){nli();o+=ac(t.v);ns=true;i++;continue;}
+      if(u==='THEN'){sp();o+=ac(t.v);ns=true;i++;continue;}
+      if(u==='END'){d=Math.max(0,d-1);nli();o+=ac(t.v);ns=true;i++;continue;}
+      if(u==='UNION'||u==='INTERSECT'||u==='EXCEPT'){d=0;asel=false;newl();o+='\n'+ac(t.v);
+        var nx2=pk(i+1);if(nx2&&nx2.t==='k'&&nx2.v.toUpperCase()==='ALL'){i++;while(i<len&&tks[i].t==='w')i++;o+=' '+ac(tks[i].v);}
+        ns=true;i++;continue;
+      }
+      // Other keywords
+      sp();o+=ac(t.v);ns=true;i++;continue;
     }
-    return t;
+    if(t.t===','&&sc&&asel){o+=',';nli();i++;continue;}
+    if(t.t===','){o+=',';ns=true;i++;continue;}
+    // Function detection: identifier followed by (
+    if(t.t==='i'){
+      var nx3=pk(i+1);
+      sp();o+=t.v;ns=true;i++;continue;
+    }
+    // Everything else
+    if(t.t==='.'||t.t==='*'){o+=t.v;ns=false;i++;continue;}
+    sp();o+=t.v;ns=true;i++;
+  }
+  return o.replace(/^\n+/,'').replace(/\n{3,}/g,'\n\n').trimEnd();
+}
+
+function highlight(sql){
+  var tks=tokenize(sql);
+  var h='';
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  for(var i=0;i<tks.length;i++){
+    var t=tks[i];
+    if(t.t==='k')h+='<span class="hk">'+esc(t.v)+'</span>';
+    else if(t.t==='s')h+='<span class="hs">'+esc(t.v)+'</span>';
+    else if(t.t==='n')h+='<span class="hn">'+esc(t.v)+'</span>';
+    else if(t.t==='c')h+='<span class="hc">'+esc(t.v)+'</span>';
+    else if(t.t==='o')h+='<span class="ho">'+esc(t.v)+'</span>';
+    else if(t.t==='i'&&FNS.has(t.v.toUpperCase())&&i+1<tks.length){
+      var j=i+1;while(j<tks.length&&tks[j].t==='w')j++;
+      if(j<tks.length&&tks[j].t==='p'&&tks[j].v==='(')h+='<span class="hf">'+esc(t.v)+'</span>';
+      else h+=esc(t.v);
+    }
+    else h+=esc(t.v);
+  }
+  return h;
+}
+
+var plainText='';
+function doFormat(){
+  var sql=document.getElementById('input').value.trim();
+  if(!sql){document.getElementById('out').innerHTML='<div class="ph">Formatted SQL will appear here...</div>';plainText='';return;}
+  var is=document.getElementById('indentStyle').value;
+  var indent=is==='tab'?'\t':' '.repeat(parseInt(is));
+  var opts={indent:indent,kwCase:document.getElementById('kwCase').value,splitComma:document.getElementById('splitComma').checked};
+  var formatted=formatSQL(sql,opts);
+  plainText=formatted;
+  var highlighted=highlight(formatted);
+  document.getElementById('out').innerHTML='<pre>'+highlighted+'</pre>';
+}
+function doCopy(){
+  if(!plainText)return;
+  navigator.clipboard.writeText(plainText).then(function(){
+    var b=document.getElementById('copyBtn');b.classList.add('ok');
+    setTimeout(function(){b.classList.remove('ok');},1500);
   });
 }
-
-function mergeCompoundKeywords(tokens) {
-  const compounds = [
-    "GROUP BY","ORDER BY","PARTITION BY","INNER JOIN","LEFT JOIN","RIGHT JOIN",
-    "FULL JOIN","CROSS JOIN","FULL OUTER JOIN","LEFT OUTER JOIN","RIGHT OUTER JOIN",
-    "NATURAL JOIN","UNION ALL","NULLS FIRST","NULLS LAST","PRIMARY KEY",
-    "FOREIGN KEY","NOT NULL","IS NOT","IS NULL","NOT IN","NOT EXISTS",
-    "NOT BETWEEN","NOT LIKE","CURRENT ROW","SET NULL","SET DEFAULT",
-    "NO ACTION","IF EXISTS","IF NOT EXISTS","CROSS APPLY","OUTER APPLY",
-    "AT TIME ZONE","WITHIN GROUP","GROUPING SETS","INSERT INTO",
-    "CREATE TABLE","CREATE INDEX","CREATE VIEW","ALTER TABLE","DROP TABLE",
-    "SIMILAR TO"
-  ];
-  const nonWs = tokens.filter(t => t.type !== 'ws');
-  const result = [];
-  let i = 0;
-  while (i < nonWs.length) {
-    let matched = false;
-    for (const comp of compounds) {
-      const parts = comp.split(' ');
-      if (i + parts.length <= nonWs.length) {
-        let ok = true;
-        for (let j = 0; j < parts.length; j++) {
-          if (nonWs[i+j].type !== 'word' || nonWs[i+j].value.toUpperCase() !== parts[j]) {
-            ok = false; break;
-          }
-        }
-        if (ok) {
-          result.push({ type: 'word', value: parts.join(' ') });
-          i += parts.length;
-          matched = true;
-          break;
-        }
-      }
-    }
-    if (!matched) {
-      result.push(nonWs[i]);
-      i++;
-    }
-  }
-  return result;
+function doClear(){
+  document.getElementById('input').value='';
+  document.getElementById('out').innerHTML='<div class="ph">Formatted SQL will appear here...</div>';
+  plainText='';
 }
-
-function formatSQL() {
-  const input = document.getElementById('sqlInput').value.trim();
-  if (!input) return;
-  let tokens = tokenize(input);
-  tokens = uppercaseKeywords(tokens);
-  tokens = mergeCompoundKeywords(tokens);
-  const indent = getIndent();
-  let result = '';
-  let depth = 0;
-  let inSelect = false;
-  let afterClause = false;
-  let lineStart = true;
-
-  function nl() { result += '\n' + indent.repeat(depth); lineStart = true; }
-  function addNl() { if (!lineStart) nl(); }
-
-  for (let i = 0; i < tokens.length; i++) {
-    const t = tokens[i];
-    const upper = t.value.toUpperCase();
-
-    if (t.type === 'comment') {
-      if (!lineStart) result += ' ';
-      result += t.value;
-      nl();
-      continue;
-    }
-
-    if (t.type === 'paren' && t.value === '(') {
-      if (!lineStart) result += ' ';
-      result += '(';
-      depth++;
-      // Check if subquery
-      const next = tokens.slice(i+1).find(x => x.type !== 'ws');
-      if (next && next.type === 'word' && ['SELECT','WITH'].includes(next.value.toUpperCase())) {
-        nl();
-      }
-      lineStart = false;
-      continue;
-    }
-
-    if (t.type === 'paren' && t.value === ')') {
-      depth = Math.max(0, depth - 1);
-      nl();
-      result += ')';
-      lineStart = false;
-      inSelect = false;
-      continue;
-    }
-
-    if (t.type === 'semicolon') {
-      result += ';';
-      result += '\n\n';
-      depth = 0;
-      inSelect = false;
-      lineStart = true;
-      continue;
-    }
-
-    if (t.type === 'comma') {
-      result += ',';
-      if (inSelect) {
-        nl();
-        result += indent;
-      }
-      lineStart = false;
-      continue;
-    }
-
-    if (t.type === 'word') {
-      const isClause = NEWLINE_BEFORE.some(c => c === upper);
-      if (isClause) {
-        if (upper === 'SELECT') {
-          addNl();
-          result += upper;
-          inSelect = true;
-          lineStart = false;
-          continue;
-        }
-        if (['AND','OR'].includes(upper)) {
-          nl();
-          result += indent + upper;
-          lineStart = false;
-          continue;
-        }
-        if (upper === 'ON') {
-          nl();
-          result += indent + upper;
-          lineStart = false;
-          inSelect = false;
-          continue;
-        }
-        inSelect = false;
-        addNl();
-        result += upper;
-        lineStart = false;
-        continue;
-      }
-    }
-
-    if (t.type !== 'ws') {
-      if (!lineStart) result += ' ';
-      result += t.value;
-      lineStart = false;
-    }
-  }
-
-  result = result.replace(/\n{3,}/g, '\n\n').trim();
-  document.getElementById('sqlOutput').innerHTML = highlight(result);
-  document.getElementById('outputCount').textContent = result.length + ' chars';
-  updateStats();
-  window._lastFormatted = result;
-}
-
-function minifySQL() {
-  const input = document.getElementById('sqlInput').value.trim();
-  if (!input) return;
-  let tokens = tokenize(input);
-  tokens = uppercaseKeywords(tokens);
-  let result = '';
-  let needSpace = false;
-  for (const t of tokens) {
-    if (t.type === 'ws') { needSpace = true; continue; }
-    if (t.type === 'comment') continue;
-    if (needSpace && result && !'(,;'.includes(t.value) && !result.endsWith('(')) {
-      result += ' ';
-    }
-    result += t.value;
-    needSpace = false;
-  }
-  result = result.replace(/\s+/g, ' ').trim();
-  document.getElementById('sqlOutput').innerHTML = highlight(result);
-  document.getElementById('outputCount').textContent = result.length + ' chars';
-  window._lastFormatted = result;
-}
-
-function highlight(sql) {
-  const tokens = tokenize(sql);
-  let html = '';
-  for (const t of tokens) {
-    const esc = t.value.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    if (t.type === 'comment') { html += '<span class="cmt">' + esc + '</span>'; }
-    else if (t.type === 'string') { html += '<span class="str">' + esc + '</span>'; }
-    else if (t.type === 'number') { html += '<span class="num">' + esc + '</span>'; }
-    else if (t.type === 'operator') { html += '<span class="op">' + esc + '</span>'; }
-    else if (t.type === 'word') {
-      if (isKeyword(t.value)) { html += '<span class="kw">' + esc + '</span>'; }
-      else if (isFunction(t.value)) { html += '<span class="fn">' + esc + '</span>'; }
-      else { html += esc; }
-    }
-    else { html += esc; }
-  }
-  return html;
-}
-
-function reformat() {
-  if (document.getElementById('sqlInput').value.trim()) formatSQL();
-}
-
-function copyResult() {
-  const text = window._lastFormatted || document.getElementById('sqlOutput').textContent;
-  if (!text) return;
-  navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
-}
-
-function clearAll() {
-  document.getElementById('sqlInput').value = '';
-  document.getElementById('sqlOutput').innerHTML = '';
-  document.getElementById('inputCount').textContent = '0 chars';
-  document.getElementById('outputCount').textContent = '0 chars';
-  document.getElementById('stats').textContent = '';
-  window._lastFormatted = '';
-  updateLineNums();
-}
-
-function loadExample() {
-  const example = `-- Complex SQL Query Example
-SELECT
-    u.id,
-    u.username,
-    u.email,
-    p.full_name,
-    COALESCE(o.total_orders, 0) AS total_orders,
-    COALESCE(o.total_spent, 0.00) AS total_spent,
-    CASE
-        WHEN o.total_spent > 10000 THEN 'Platinum'
-        WHEN o.total_spent > 5000 THEN 'Gold'
-        WHEN o.total_spent > 1000 THEN 'Silver'
-        ELSE 'Bronze'
-    END AS membership_tier,
-    RANK() OVER (ORDER BY o.total_spent DESC) AS spending_rank
-FROM users u
-INNER JOIN profiles p ON p.user_id = u.id
-LEFT JOIN (
-    SELECT
-        user_id,
-        COUNT(*) AS total_orders,
-        SUM(amount) AS total_spent,
-        MAX(created_at) AS last_order_date
-    FROM orders
-    WHERE status != 'cancelled'
-        AND created_at >= '2024-01-01'
-    GROUP BY user_id
-    HAVING COUNT(*) >= 1
-) o ON o.user_id = u.id
-LEFT JOIN subscriptions s ON s.user_id = u.id AND s.active = true
-WHERE u.is_active = true
-    AND u.created_at BETWEEN '2023-01-01' AND '2024-12-31'
-    AND (u.role IN ('customer', 'premium') OR u.is_vip = true)
-    AND EXISTS (
-        SELECT 1 FROM user_logins ul
-        WHERE ul.user_id = u.id
-            AND ul.login_date >= CURRENT_DATE - INTERVAL '90 days'
-    )
-ORDER BY o.total_spent DESC NULLS LAST, u.username ASC
-LIMIT 100 OFFSET 0;`;
-  document.getElementById('sqlInput').value = example;
-  updateLineNums();
-  updateStats();
-  formatSQL();
-}
-
-function updateLineNums() {
-  const ta = document.getElementById('sqlInput');
-  const lines = ta.value.split('\n').length;
-  const container = document.getElementById('lineNums');
-  container.innerHTML = '';
-  for (let i = 1; i <= Math.max(lines, 1); i++) {
-    const d = document.createElement('div');
-    d.textContent = i;
-    container.appendChild(d);
-  }
-  // Sync scroll
-  ta.onscroll = function() { container.scrollTop = ta.scrollTop; };
-}
-
-function updateStats() {
-  const input = document.getElementById('sqlInput').value;
-  document.getElementById('inputCount').textContent = input.length + ' chars';
-  const lines = input ? input.split('\n').length : 0;
-  const words = input ? input.trim().split(/\s+/).filter(Boolean).length : 0;
-  document.getElementById('stats').textContent = `Lines: ${lines} | Words: ${words} | Characters: ${input.length}`;
-}
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg;
-  t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2000);
-}
-
-// Handle Tab key in textarea
-document.getElementById('sqlInput').addEventListener('keydown', function(e) {
-  if (e.key === 'Tab') {
-    e.preventDefault();
-    const start = this.selectionStart;
-    const end = this.selectionEnd;
-    const indent = getIndent();
-    this.value = this.value.substring(0, start) + indent + this.value.substring(end);
-    this.selectionStart = this.selectionEnd = start + indent.length;
-    updateLineNums();
-  }
-  // Ctrl/Cmd + Enter to format
-  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-    e.preventDefault();
-    formatSQL();
-  }
+document.getElementById('fmtBtn').addEventListener('click',doFormat);
+document.getElementById('copyBtn').addEventListener('click',doCopy);
+document.getElementById('clearBtn').addEventListener('click',doClear);
+document.getElementById('input').addEventListener('input',function(){
+  clearTimeout(this._t);this._t=setTimeout(doFormat,400);
 });
-
-// Init
-updateLineNums();
+// Demo
+document.getElementById('input').value="SELECT u.id, u.name, u.email, COUNT(o.id) AS order_count, SUM(o.total) AS total_spent FROM users u LEFT JOIN orders o ON u.id = o.user_id WHERE u.active = TRUE AND u.created_at >= '2024-01-01' GROUP BY u.id, u.name, u.email HAVING COUNT(o.id) > 5 ORDER BY total_spent DESC LIMIT 20;";
+doFormat();
+})();
 </script>
-<script src="https://alwingulla.com/88/tag.min.js" data-zone="130747" async data-cfasync="false"></script>
+<script async src="https://alwingulla.com/88/tag.min.js" data-zone="130747" data-cfasync="false"></script>
 </body>
 </html>
